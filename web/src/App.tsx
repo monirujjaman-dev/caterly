@@ -11,6 +11,10 @@ import { dhakaInstant, addDays, dhakaDate } from './lib/time';
 import { formatCutoff, formatTime } from './lib/format';
 import { Icon, type IconName } from './ui/Icon';
 import { Button, EmptyState, ToastProvider } from './ui/primitives';
+import { cn } from '@/lib/cn';
+import { Button as UiButton } from '@/components/ui/button';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { ServiceDay } from './features/operator/ServiceDay';
 import { Menus } from './features/operator/Menus';
 import { Agreements } from './features/operator/Agreements';
@@ -82,11 +86,13 @@ const NAV: Record<Role, { to: string; label: string; icon: IconName }[]> = {
 
 function isActive(current: string, to: string, all: { to: string }[]) {
   if (current === to) return true;
+  // A page with its own nav item is that item, not its parent section.
+  if (all.some((n) => n.to === current)) return false;
   const longest = all.filter((n) => current.startsWith(`${n.to}/`)).sort((a, b) => b.to.length - a.to.length)[0];
   return longest?.to === to;
 }
 
-/* ---------------- demo bar: clock, persona, reset ---------------- */
+/* ---------------- demo bar: clock, persona, reset (not product UI) ---------------- */
 
 function DemoBar() {
   const { personaKey, signIn, signOut } = useSession();
@@ -101,17 +107,22 @@ function DemoBar() {
     return candidates[0]?.at;
   })();
   return (
-    <aside className="demo-bar" aria-label="Demo controls">
-      <div className="demo-bar__inner">
-        <p className="demo-bar__label">
-          <span className="demo-bar__tag">Demo</span>
-          <span className="hide-mobile">Fictional data · demo time</span>
-          <time className="num t-strong">{formatCutoff(now)}</time>
+    <aside className="relative z-30 border-b bg-neutral-tint text-sm text-neutral" aria-label="Demo controls">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-1">
+        <p className="flex min-h-9 items-center gap-2">
+          <span className="rounded-sm bg-saffron-wash px-2 py-0.5 text-xs font-semibold text-saffron-text">Demo</span>
+          <span className="hidden md:inline">Fictional data · demo time</span>
+          <time className="font-semibold tabular-nums text-foreground">{formatCutoff(now)}</time>
         </p>
-        <button type="button" className="demo-bar__toggle" aria-expanded={open} onClick={() => { setOpen(!open); }}>
-          <Icon name="chevronDown" size={16} /> Controls
+        <button
+          type="button"
+          className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-md px-2 font-medium hover:bg-muted lg:hidden"
+          aria-expanded={open}
+          onClick={() => { setOpen(!open); }}
+        >
+          <Icon name="chevronDown" size={16} className={cn('transition-transform duration-200', open && 'rotate-180')} /> Controls
         </button>
-        <div className="demo-bar__controls" data-open={open || undefined}>
+        <div className={cn('w-full flex-wrap items-center gap-x-2 gap-y-1 pb-2 lg:ml-auto lg:flex lg:w-auto lg:pb-0', open ? 'flex' : 'hidden')}>
           <Button size="sm" variant="quiet" icon="clock" onClick={() => { api.advance(15 * 60_000); }}>+15 min</Button>
           {nextCutoff && (
             <Button size="sm" variant="quiet" icon="forward" onClick={() => { api.setNow(nextCutoff); }}>Cutoff {formatTime(nextCutoff)}</Button>
@@ -119,10 +130,10 @@ function DemoBar() {
           <Button size="sm" variant="quiet" icon="chevronRight" onClick={() => { api.setNow(dhakaInstant(addDays(dhakaDate(now), 1), '09:00')); }}>Next day</Button>
           <Button size="sm" variant="quiet" icon="alert" onClick={() => { api.failNextRequest(); }}>Fail next request</Button>
           <Button size="sm" variant="quiet" icon="reset" onClick={() => { api.reset(); navigate(personaKey ? PERSONAS[personaKey].home : '/'); }}>Reset</Button>
-          <label className="demo-bar__persona">
-            <span className="visually-hidden">Viewing as</span>
-            <select
-              className="input input--sm"
+          <label className="inline-flex items-center gap-2">
+            <span className="sr-only">Viewing as</span>
+            <NativeSelect
+              size="sm"
               value={personaKey ?? ''}
               onChange={(e) => {
                 const k = e.target.value as PersonaKey | '';
@@ -133,7 +144,7 @@ function DemoBar() {
             >
               <option value="">Choose a role</option>
               {Object.entries(PERSONAS).map(([k, p]) => <option key={k} value={k}>{p.title}: {p.name}</option>)}
-            </select>
+            </NativeSelect>
           </label>
         </div>
       </div>
@@ -143,40 +154,75 @@ function DemoBar() {
 
 /* ---------------- role chooser (demo sign-in) ---------------- */
 
+const PERSONA_ICON: Record<PersonaKey, IconName> = {
+  employee: 'plate',
+  corporateAdmin: 'building',
+  cateringAdmin: 'clipboard',
+  operator: 'calendar',
+  kitchen: 'pot',
+  finance: 'receipt',
+};
+
 function RoleChooser() {
   const { signIn } = useSession();
   const order: PersonaKey[] = ['employee', 'corporateAdmin', 'cateringAdmin', 'operator', 'kitchen', 'finance'];
   return (
-    <main className="chooser" id="main">
-      <div className="chooser__brand">
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pt-10 pb-12 md:pt-16" id="main">
+      <div className="flex flex-col gap-4">
         <img src="/brand/caterly-logo.svg" alt="Caterly" width={148} height={40} />
+        <h1 className="page-title">Choose a role to explore</h1>
+        <p className="max-w-[62ch] text-lg text-muted-foreground">
+          One service day at Ranna Ghor Catering, end to end: employees choose before cutoff, the corporate admin fills the gaps,
+          the catering team finalizes, the kitchen cooks and delivers, finance bills. Every number comes from the same demo data.
+        </p>
       </div>
-      <h1 className="page-title">Choose a role to explore</h1>
-      <p className="chooser__lead">
-        One service day at Ranna Ghor Catering, end to end: employees choose before cutoff, the corporate admin fills the gaps,
-        the catering team finalizes, the kitchen cooks and delivers, finance bills. Every number comes from the same demo data.
-      </p>
-      <ol className="chooser__list" role="list">
+      <ol className="grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3" role="list">
         {order.map((k) => {
           const p = PERSONAS[k];
           return (
-            <li key={k}>
-              <button type="button" className="chooser__role" onClick={() => { signIn(k); navigate(p.home); }}>
-                <span className="chooser__title">{p.title}</span>
-                <span className="chooser__name">{p.name}</span>
-                <span className="chooser__desc">{p.description}</span>
-                <Icon name="chevronRight" className="chooser__chev" />
+            <li key={k} className="flex">
+              <button
+                type="button"
+                className="group grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-start gap-x-4 gap-y-1 rounded-lg border bg-card p-5 text-left shadow-sm transition-colors duration-150 hover:border-primary hover:bg-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                onClick={() => { signIn(k); navigate(p.home); }}
+              >
+                <span className="row-span-3 grid size-11 place-items-center rounded-md bg-secondary text-primary" aria-hidden="true">
+                  <Icon name={PERSONA_ICON[k]} size={22} />
+                </span>
+                <span className="text-lg font-semibold">{p.title}</span>
+                <Icon name="chevronRight" className="row-span-3 self-center text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
+                <span className="font-medium text-primary">{p.name}</span>
+                <span className="text-sm text-muted-foreground">{p.description}</span>
               </button>
             </li>
           );
         })}
       </ol>
-      <p className="t-sub">All companies and people are fictional. Demo state is kept in this browser; use Reset demo in the bar above to start again.</p>
+      <p className="text-sm text-muted-foreground">All companies and people are fictional. Demo state is kept in this browser; use Reset in the demo bar above to start again.</p>
     </main>
   );
 }
 
 /* ---------------- shell ---------------- */
+
+function initials(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
+}
+
+function UserCard({ name, title, onSwitch }: { name: string; title: string; onSwitch: () => void }) {
+  return (
+    <div className="mt-auto flex flex-col gap-3 border-t pt-4">
+      <div className="flex items-center gap-3 px-3">
+        <span className="grid size-9 flex-none place-items-center rounded-full bg-secondary text-sm font-semibold text-primary" aria-hidden="true">{initials(name)}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate font-semibold">{name}</span>
+          <span className="truncate text-sm text-muted-foreground">{title}</span>
+        </span>
+      </div>
+      <Button size="sm" variant="quiet" icon="logOut" onClick={onSwitch}>Switch role</Button>
+    </div>
+  );
+}
 
 function Shell() {
   const { actor, signOut } = useSession();
@@ -195,13 +241,18 @@ function Shell() {
   const route = ROUTES.find((r) => r.path === path);
   const allowed = route && route.roles.includes(actor.role);
   const title = actor.role === 'corporateAdmin' || actor.role === 'employee' ? 'Nodi Software Ltd' : tenant.status === 'success' ? tenant.data : '';
+  const switchRole = () => { signOut(); navigate('/'); };
 
   const navList = (
-    <ul className="nav__list" role="list">
+    <ul className="m-0 flex list-none flex-col gap-1 p-0" role="list">
       {nav.map((n) => (
         <li key={n.to}>
-          <Link to={n.to} className="nav__link" aria-current={isActive(path, n.to, nav) ? 'page' : undefined}>
-            <Icon name={n.icon} />
+          <Link
+            to={n.to}
+            className="group flex min-h-11 items-center gap-3 rounded-md px-3 font-medium text-foreground no-underline transition-colors duration-150 hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-primary"
+            aria-current={isActive(path, n.to, nav) ? 'page' : undefined}
+          >
+            <Icon name={n.icon} className="text-muted-foreground group-aria-[current=page]:text-primary" />
             <span>{n.label}</span>
           </Link>
         </li>
@@ -210,56 +261,58 @@ function Shell() {
   );
 
   return (
-    <div className="shell" data-role={actor.role}>
+    <div className="shell min-h-[calc(100dvh-2.75rem)] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]" data-role={actor.role}>
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="topbar">
-        <button type="button" className="icon-btn topbar__menu" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => { setMenuOpen(true); }}>
-          <Icon name="menu" />
-        </button>
-        <img className="topbar__mark" src="/brand/caterly-mark.svg" alt="" width={28} height={28} />
-        <span className="topbar__title">{title}</span>
-        <span className="topbar__user">{actor.name}</span>
+      <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-card/95 px-1 backdrop-blur lg:hidden">
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger asChild>
+            <UiButton variant="ghost" size="icon" aria-label="Open navigation">
+              <Icon name="menu" />
+            </UiButton>
+          </SheetTrigger>
+          <SheetContent side="left" aria-describedby={undefined} className="w-[min(20rem,86vw)] gap-6 bg-sidebar px-3 py-4">
+            <SheetTitle className="flex h-11 items-center px-3">
+              <img src="/brand/caterly-logo.svg" alt="Caterly" width={112} height={30} />
+            </SheetTitle>
+            <nav aria-label="Main" className="flex flex-1 flex-col gap-4">
+              <span className="px-3 text-sm text-muted-foreground">{title}</span>
+              {navList}
+              <UserCard name={actor.name} title={actor.title} onSwitch={switchRole} />
+            </nav>
+          </SheetContent>
+        </Sheet>
+        <img src="/brand/caterly-mark.svg" alt="" width={28} height={28} />
+        <span className="truncate font-semibold">{title}</span>
+        <span className="ml-auto grid size-9 flex-none place-items-center rounded-full bg-secondary text-sm font-semibold text-primary" title={actor.name}>
+          <span aria-hidden="true">{initials(actor.name)}</span>
+          <span className="sr-only">{actor.name}</span>
+        </span>
+        <span className="w-1" />
       </header>
-      <nav className="rail" aria-label="Main">
-        <div className="rail__brand">
+      <nav className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r bg-sidebar px-3 py-6 lg:flex" aria-label="Main">
+        <div className="flex flex-col gap-2 px-3">
           <img src="/brand/caterly-logo.svg" alt="Caterly" width={124} height={34} />
-          <span className="rail__tenant">{title}</span>
+          <span className="text-sm text-muted-foreground">{title}</span>
         </div>
         {navList}
-        <div className="rail__user">
-          <span className="t-strong">{actor.name}</span>
-          <span className="t-sub">{actor.title}</span>
-          <Button size="sm" variant="tertiary" onClick={() => { signOut(); navigate('/'); }}>Switch role</Button>
-        </div>
+        <UserCard name={actor.name} title={actor.title} onSwitch={switchRole} />
       </nav>
-      {menuOpen && (
-        <div className="drawer" role="dialog" aria-modal="true" aria-label="Navigation">
-          <div className="drawer__scrim" onClick={() => { setMenuOpen(false); }} />
-          <nav className="drawer__panel" aria-label="Main">
-            <div className="drawer__head">
-              <img src="/brand/caterly-logo.svg" alt="Caterly" width={112} height={30} />
-              <button type="button" className="icon-btn" aria-label="Close navigation" onClick={() => { setMenuOpen(false); }} autoFocus><Icon name="close" /></button>
-            </div>
-            {navList}
-            <div className="rail__user">
-              <span className="t-strong">{actor.name}</span>
-              <span className="t-sub">{actor.title}</span>
-              <Button size="sm" variant="tertiary" onClick={() => { signOut(); navigate('/'); }}>Switch role</Button>
-            </div>
-          </nav>
-        </div>
-      )}
-      <main className="main" id="main" tabIndex={-1}>
+      <main className="main outline-none" id="main" tabIndex={-1}>
         {allowed ? route.render() : route ? (
-          <div className="page"><EmptyState icon="lock" title="You don't have access to this page" action={<Button onClick={() => { navigate(actor.home); }}>Go to your home page</Button>}>Your role, {actor.title.toLowerCase()}, cannot open it.</EmptyState></div>
+          <div className="page"><EmptyState icon="lock" title="You don't have access to this page" action={<Button variant="primary" onClick={() => { navigate(actor.home); }}>Go to your home page</Button>}>Your role, {actor.title.toLowerCase()}, cannot open it.</EmptyState></div>
         ) : (
-          <div className="page"><EmptyState icon="info" title="Page not found" action={<Button onClick={() => { navigate(actor.home); }}>Go to your home page</Button>} /></div>
+          <div className="page"><EmptyState icon="info" title="Page not found" action={<Button variant="primary" onClick={() => { navigate(actor.home); }}>Go to your home page</Button>} /></div>
         )}
       </main>
       {actor.role === 'employee' && (
-        <nav className="tabbar" aria-label="Employee">
+        <nav className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Employee">
           {nav.map((n) => (
-            <Link key={n.to} to={n.to} className="tabbar__link" aria-current={isActive(path, n.to, nav) ? 'page' : undefined}>
+            <Link
+              key={n.to}
+              to={n.to}
+              className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm font-medium text-muted-foreground no-underline aria-[current=page]:text-primary"
+              aria-current={isActive(path, n.to, nav) ? 'page' : undefined}
+            >
               <Icon name={n.icon} />
               <span>{n.label}</span>
             </Link>

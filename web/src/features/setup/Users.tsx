@@ -8,6 +8,8 @@ import { fire } from '../../lib/util';
 import { Badge, Button, Dialog, EmptyState, ErrorState, Field, InlineAlert, PageHeader, Skeleton } from '../../ui/primitives';
 import { useToast } from '../../ui/toast';
 import { ROLE_LABEL } from '../../ui/labels';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 
 /*
  * Users and roles (CMD-012, CMD-014, CMD-020): every person signs in with their own mobile
@@ -120,22 +122,22 @@ function UserDialog({ user, self, accounts, onClose }: { user?: User; self?: boo
       }>
       {!user && (
         <>
-          <Field label="Full name" error={err('name')}>{(a) => <input {...a} className="input" value={name} onChange={(e) => { setName(e.target.value); }} autoComplete="off" />}</Field>
-          <Field label="Mobile number" hint="Used to sign in. 11 digits, starting with 01." error={err('phone')}>{(a) => <input {...a} className="input input--short num" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); }} autoComplete="off" />}</Field>
+          <Field label="Full name" error={err('name')}>{(a) => <Input {...a} value={name} onChange={(e) => { setName(e.target.value); }} autoComplete="off" />}</Field>
+          <Field label="Mobile number" hint="Used to sign in. 11 digits, starting with 01." error={err('phone')}>{(a) => <Input {...a} className="max-w-56 num" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); }} autoComplete="off" />}</Field>
         </>
       )}
       {self && <InlineAlert tone="info">You cannot change your own role or deactivate yourself. Ask another catering admin.</InlineAlert>}
       <Field label="Role" hint={ROLE_HINT[role]}>
         {(a) => (
-          <select {...a} className="input" value={role} disabled={self} onChange={(e) => { setRole(e.target.value as User['role']); }}>
+          <NativeSelect {...a} value={role} disabled={self} onChange={(e) => { setRole(e.target.value as User['role']); }}>
             {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
+          </NativeSelect>
         )}
       </Field>
       {role === 'corporateAdmin' && (
         <>
           <Field label="Corporate account" error={err('accountId')}>
-            {(a) => <select {...a} className="input" value={accountId} onChange={(e) => { setAccountId(e.target.value); setLocationIds([]); }}>{accounts.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
+            {(a) => <NativeSelect {...a} value={accountId} onChange={(e) => { setAccountId(e.target.value); setLocationIds([]); }}>{accounts.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</NativeSelect>}
           </Field>
           <fieldset className="checks">
             <legend className="field__label">Permitted locations (CMD-014)</legend>

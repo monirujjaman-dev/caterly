@@ -102,6 +102,33 @@
   --color-rail: var(--gray-50);
   --color-scrim: rgb(17 24 39 / 0.42);
 
+  /*
+   * shadcn/ui contract (ADR-0005). shadcn components read these names; each one points at a
+   * Caterly semantic token, so the Kitchen Pass palette stays the single source of truth.
+   * Note: shadcn's "accent" is the hover/selected surface (Pass Green Wash). Caterly's saffron
+   * accent keeps its own name, --color-accent, and the Tailwind colour "saffron".
+   */
+  --background: var(--color-surface-muted); /* page ground: Counter Mist */
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-action);
+  --primary-hover: var(--color-action-hover);
+  --primary-foreground: var(--color-text-inverse);
+  --secondary: var(--color-action-subtle);
+  --secondary-foreground: var(--color-action-hover);
+  --muted: var(--color-neutral-bg);
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-action-subtle);
+  --accent-foreground: var(--color-action-hover);
+  --destructive: var(--color-danger-text);
+  --border: var(--color-border);
+  --input: var(--color-border-input);
+  --ring: var(--color-focus);
+  --sidebar: var(--color-rail);
+
   /* Layout */
   --container-max: 80rem;
   --target-min: 2.75rem; /* 44 px touch target (exceeds WCAG 2.2 24 px minimum) */

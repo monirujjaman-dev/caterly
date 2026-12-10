@@ -144,3 +144,14 @@ describe('access', () => {
     expect(completion).toHaveTextContent('Banani HQ');
   });
 });
+
+describe('navigation', () => {
+  it('marks only the page you are on as current, not its parent section', async () => {
+    go('/admin/employees');
+    render(<App initialPersona="corporateAdmin" />);
+    await screen.findByRole('heading', { level: 1, name: 'Employees' });
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const current = within(nav).getAllByRole('link').filter((a) => a.getAttribute('aria-current') === 'page');
+    expect(current.map((a) => a.textContent)).toEqual(['Employees']);
+  });
+});

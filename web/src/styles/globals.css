@@ -1,0 +1,54 @@
+/*
+ * Stylesheet entry (ADR-0005). Order matters:
+ *  - tokens.css is unlayered, so Caterly tokens win over Tailwind's default theme values
+ *    with the same name (--radius-*, --shadow-*, --text-*, --ease-out, --font-sans).
+ *  - base.css sits in the base layer, after Tailwind's preflight.
+ *  - app.css holds the domain layouts (ladder, calendar, master/detail) in the components
+ *    layer, so Tailwind utilities on the same element can still override them.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './tokens.css';
+@import './base.css' layer(base);
+@import './app.css' layer(components);
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-subtle: var(--color-text-subtle);
+
+  /* Status pairs: text colour, and -tint for the background behind it. */
+  --color-success: var(--color-success-text);
+  --color-success-tint: var(--color-success-bg);
+  --color-warning: var(--color-warning-text);
+  --color-warning-tint: var(--color-warning-bg);
+  --color-danger: var(--color-danger-text);
+  --color-danger-tint: var(--color-danger-bg);
+  --color-info: var(--color-info-text);
+  --color-info-tint: var(--color-info-bg);
+  --color-neutral: var(--color-neutral-text);
+  --color-neutral-tint: var(--color-neutral-bg);
+
+  /* Saffron: brand seasoning only (DESIGN.md, Saffron Is Seasoning rule). */
+  --color-saffron: var(--saffron-400);
+  --color-saffron-wash: var(--saffron-100);
+  --color-saffron-text: var(--saffron-700);
+}

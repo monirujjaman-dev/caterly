@@ -159,8 +159,9 @@ components:
 
 # Design System: Caterly
 
-> Implementation source of truth: `web/src/styles/tokens.css` and `web/src/styles/base.css`,
-> specified in `docs/ux/design-system.md` (v0.1). This file records the same values, plus the
+> Implementation source of truth: `web/src/styles/tokens.css` and `web/src/styles/base.css`
+> (mapped into Tailwind and shadcn/ui by `web/src/styles/globals.css`, ADR-0005), specified in
+> `docs/ux/design-system.md` (v0.2). This file records the same values, plus the
 > intent behind them, for agents that design new screens. When a token changes, update all four
 > in the same PR.
 
@@ -320,13 +321,13 @@ Soft but not playful. The brand tile's rounded square sets the tone:
 - **Full**: pills and avatars only.
 
 Controls have a 1 px Control Gray border. Containers have a 1 px Divider Gray border. Icons are a
-single outline set at 20 px inside 24 px touch areas. The library is not chosen yet and needs an
-ADR.
+single outline set at 20 px inside 24 px touch areas: Lucide, the set shadcn/ui uses (ADR-0005).
 
 ## Components
 
-These components are specified in `docs/ux/design-system.md` and are not built yet. Implement
-them from the tokens here. Each one should feel precise and steady: no bounce, no flourish.
+These components are specified in `docs/ux/design-system.md` and built on shadcn/ui and Radix
+(ADR-0005): product primitives in `web/src/ui/`, tuned shadcn sources in `web/src/components/ui/`.
+Build new screens from them and from the tokens here. Each one should feel precise and steady: no bounce, no flourish.
 
 ### Buttons
 - **Shape:** gently rounded (8 px). At least 44 px tall.

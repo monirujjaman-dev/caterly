@@ -15,6 +15,8 @@ import { ladderNotes, nextLadderStep } from '../../ui/ladder';
 import { DateStepper } from '../operator/ServiceDay';
 import { periodTitle } from '../operator/period';
 import { fire, must } from '../../lib/util';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 
 const STAGES: { key: FulfilmentStage; label: string; verb: string }[] = [
   { key: 'planned', label: 'Planned', verb: 'Record planned' },
@@ -87,7 +89,7 @@ function ProductionDetail({ p }: { p: PeriodSummary }) {
 
   return (
     <article className="period-detail">
-      <Button variant="tertiary" size="sm" icon="chevronLeft" className="detail__back" onClick={() => { setQuery('slot', undefined); }}>All meal periods</Button>
+      <Button variant="tertiary" size="sm" icon="chevronLeft" className="detail__back self-start lg:hidden" onClick={() => { setQuery('slot', undefined); }}>All meal periods</Button>
       <header className="period-detail__header">
         <div>
           <h2 className="section-title">{periodTitle(p)}</h2>
@@ -160,7 +162,7 @@ function StageTable({ p, record, nextStage }: { p: PeriodSummary; record?: Fulfi
                     return (
                       <td key={s.key} className="t-num" data-current data-label={s.label}>
                         <label className="visually-hidden" htmlFor={`q-${i.item.id}`}>{s.label} {i.item.name}</label>
-                        <input id={`q-${i.item.id}`} className="input input--qty num" inputMode="numeric" value={draft[i.item.id] ?? ''} onChange={(e) => { setDraft({ ...draft, [i.item.id]: e.target.value.replace(/\D/g, '') }); }} />
+                        <Input id={`q-${i.item.id}`} className="w-24 text-right num" inputMode="numeric" value={draft[i.item.id] ?? ''} onChange={(e) => { setDraft({ ...draft, [i.item.id]: e.target.value.replace(/\D/g, '') }); }} />
                       </td>
                     );
                   }
@@ -227,11 +229,11 @@ function Discrepancies({ p, record }: { p: PeriodSummary; record: FulfilmentReco
       <details className="disclosure">
         <summary>Record a discrepancy</summary>
         <div className="inline-fields">
-          <Field label="Item">{(a) => <select {...a} className="input" value={itemId} onChange={(e) => { setItemId(e.target.value); }}>{p.items.map((i) => <option key={i.item.id} value={i.item.id}>{i.item.name}</option>)}</select>}</Field>
-          <Field label="Type">{(a) => <select {...a} className="input" value={kind} onChange={(e) => { setKind(e.target.value as 'Shortage' | 'Rejected'); }}><option>Shortage</option><option>Rejected</option></select>}</Field>
-          <Field label="Quantity" error={cmd.error?.field === 'quantity' ? cmd.error.message : undefined}>{(a) => <input {...a} className="input input--qty num" inputMode="numeric" value={qty} onChange={(e) => { setQty(e.target.value.replace(/\D/g, '')); }} />}</Field>
+          <Field label="Item">{(a) => <NativeSelect {...a} value={itemId} onChange={(e) => { setItemId(e.target.value); }}>{p.items.map((i) => <option key={i.item.id} value={i.item.id}>{i.item.name}</option>)}</NativeSelect>}</Field>
+          <Field label="Type">{(a) => <NativeSelect {...a} value={kind} onChange={(e) => { setKind(e.target.value as 'Shortage' | 'Rejected'); }}><option>Shortage</option><option>Rejected</option></NativeSelect>}</Field>
+          <Field label="Quantity" error={cmd.error?.field === 'quantity' ? cmd.error.message : undefined}>{(a) => <Input {...a} className="w-24 text-right num" inputMode="numeric" value={qty} onChange={(e) => { setQty(e.target.value.replace(/\D/g, '')); }} />}</Field>
         </div>
-        <Field label="What happened" error={cmd.error?.field === 'note' ? cmd.error.message : undefined}>{(a) => <input {...a} className="input" value={note} onChange={(e) => { setNote(e.target.value); }} />}</Field>
+        <Field label="What happened" error={cmd.error?.field === 'note' ? cmd.error.message : undefined}>{(a) => <Input {...a} value={note} onChange={(e) => { setNote(e.target.value); }} />}</Field>
         {cmd.error && !cmd.error.field && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
         <Button pending={cmd.pending} onClick={fire(submit)}>Record discrepancy</Button>
       </details>

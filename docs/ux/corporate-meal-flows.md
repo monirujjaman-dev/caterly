@@ -207,8 +207,8 @@ underline, dialog and sheet entry, toast entry, and press feedback. Nothing runs
    replacement needed?
 4. **Employee contribution collection channel** (§3.8): still open. The prototype only records settlements.
 5. **VAT/tax on invoices:** not decided. No tax line is shown.
-6. **Icon library and router:** the prototype uses authored SVG icons and a hash router to avoid
-   unapproved dependencies. Both need an ADR before production.
+6. **Router:** the prototype uses a hash router to avoid an unapproved dependency. It needs an ADR
+   before production. Icons and components are Lucide and shadcn/ui (ADR-0005, proposed).
 7. **Bangla:** strings are inline per feature and not yet extracted to a strings module (OQ-013).
 8. **Who may activate a service and change terms:** the prototype gives this to the catering admin only.
    Confirm whether a catering operator may also do it, and whether changes need a second approver.
