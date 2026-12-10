@@ -20,6 +20,15 @@ cd backend && dotnet restore && dotnet test        # API: dotnet run --project s
 cd web && npm ci && npm test -- --run              # dev server: npm run dev
 ```
 
+## Web prototype (corporate meal flows)
+
+`cd web && npm run dev`, then open the printed URL and choose a role. The app runs the full corporate
+meal loop (employee selection, corporate admin, catering admin setup, operator cutoff and finalization,
+kitchen, finance) against an
+in-browser mock API that enforces the CMD rules on fictional demo data. The demo bar moves the clock
+and resets the data. Deep links take `as=<role>`, for example `#/ops?as=operator`. Spec:
+[`docs/ux/corporate-meal-flows.md`](docs/ux/corporate-meal-flows.md).
+
 ## Working with Claude Code
 
 ```

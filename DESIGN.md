@@ -290,6 +290,12 @@ pack more per row, but never shrink targets or type below the scale.
 **The Absolute Time Rule.** Cutoffs and service windows always appear as absolute local times in
 the service timezone ("Order by 10:00 AM, Thu 27 Nov"), never as only "in 2 hours".
 
+## Motion
+
+State changes only, at 150–250 ms with `--ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`): ladder track fill and
+the changed number fading in, the tab underline, dialog and sheet entry, toast entry, and a 0.98 press scale.
+Nothing moves on page load. Tokens: `--duration-fast` 150 ms and `--duration-base` 200 ms.
+
 ## Elevation & Depth
 
 Flat with a light lift. Structure comes from Divider Gray borders and the Counter Mist and Plate
@@ -357,6 +363,13 @@ them from the tokens here. Each one should feel precise and steady: no bounce, n
   Pass Green Wash background.
 - **Mobile:** a 56 px header with the mark (minimum 24 px). The primary task action sits at the
   bottom of the screen.
+
+### Quantity ladder (signature component)
+Seven labelled steps in one row (four per row on phones): Selected, Finalized, Planned, Prepared, Dispatched,
+Delivered and Billed. A 6 px Pass Green track segment sits above each recorded number, a green-striped segment
+above the next step, and a Steel Tint segment above steps not yet recorded. Numbers use the Amount style at
+24 px. Under each number is a line in words ("Recorded", "Next", "Not yet", "4 automatic", "1 short"), in the
+info or warning text colour. It never shows a number the server has not recorded.
 
 ### Meal calendar (signature component)
 Week view on mobile, month view on desktop. Each cell states its condition in words, using the

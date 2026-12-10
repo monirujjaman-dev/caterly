@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "web/src/styles/app.css"
+        ],
+        "createdAt": "2026-11-27T05:14:12.468Z",
+        "reason": "impeccable-finish-reviewer: .ladder__step::before is the quantity ladder's horizontal 6px track above an unboxed step (DESIGN.md quantity ladder spec), not a side bar on a rounded box"
+      }
+    ]
+  }
+}

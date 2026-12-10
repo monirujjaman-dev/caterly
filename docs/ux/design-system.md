@@ -76,11 +76,19 @@ System font stack with Bengali fallbacks (`--font-sans`); no web-font download.
 Weights: 400 body, 500 labels, 600 headings, 700 brand/key numbers. Line height 1.5 body, 1.25 headings.
 Use tabular numerals (`font-variant-numeric: tabular-nums`) for amounts and quantities.
 
+## Motion
+
+State changes only, never on page load. `--duration-fast` 150 ms (hover, colour, row selection),
+`--duration-base` 200 ms (tabs, ladder steps, dialogs, toasts), easing `--ease-out`
+`cubic-bezier(0.22, 1, 0.36, 1)`. Hover effects only under `(hover: hover) and (pointer: fine)`.
+`prefers-reduced-motion` turns motion into short fades or none.
+
 ## Spacing, shape, elevation
 
 - Spacing on a 4 px scale: `--space-1` (4) … `--space-12` (48).
 - Radius: `sm` 4 (badges), `md` 8 (inputs, buttons), `lg` 12 (cards, dialogs), `full` (pills).
 - Shadows: `sm` for cards, `md` for menus/dialogs. Prefer borders over shadows in dense tables.
+- Surfaces: `--color-rail` (Counter Mist) for the navigation rail and drawer; `--color-scrim` for dialog backdrops.
 
 ## Layout and breakpoints
 
@@ -107,6 +115,8 @@ Touch targets ≥ 44 px (`--target-min`). Header height 56 px.
 | Toast / inline alert | Async results announced via `aria-live="polite"`; errors use `role="alert"`. |
 | Empty state | Short explanation and the next action. |
 | Skeleton | Loading placeholders for lists and calendars. |
+| Quantity ladder | Selected, finalized, planned, prepared, dispatched, delivered and billed as seven separate steps. A 6 px track segment per step: Pass Green when recorded, striped when it is the next step, neutral otherwise. Words under each number ("Recorded", "Next", "1 short"). See `docs/ux/corporate-meal-flows.md` §3.2. |
+| Master/detail | Operator and kitchen hubs: a 20 rem list ordered by cutoff or serving time, with the detail beside it; on phones the list is the page and the detail opens with a back link. |
 | Meal calendar | Week view on mobile, month on desktop; see states below. |
 | Money | Formats BDT with `Intl.NumberFormat('en-BD', { style: 'currency', currency: 'BDT' })`; shows company and employee shares separately where relevant. |
 | Date/time | Formats in the service timezone (default `Asia/Dhaka`); cutoff shown as an absolute time ("Order by 10:00 AM, Thu 27 Nov"). |
