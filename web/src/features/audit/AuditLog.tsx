@@ -4,6 +4,7 @@ import { setQuery, useRoute } from '../../app/router';
 import { useActor } from '../../app/session';
 import { formatDateTime } from '../../lib/format';
 import { EmptyState, ErrorState, Field, PageHeader, Pagination, Skeleton, Button } from '../../ui/primitives';
+import { Input } from '@/components/ui/input';
 
 const ACTION_LABEL: Record<string, string> = {
   'selection.created': 'Selection made',
@@ -46,7 +47,7 @@ export function AuditLog() {
     <div className="page">
       <PageHeader title="Audit log" meta={actor.role === 'corporateAdmin' ? 'Changes to Nodi Software Ltd records, newest first.' : 'Every recorded change, newest first. Entries cannot be edited.'} />
       <form className="filters" role="search" onSubmit={(e) => { e.preventDefault(); setQuery('q', draft || undefined); setQuery('page', undefined); }}>
-        <Field label="Search">{(a) => <input {...a} type="search" className="input" value={draft} onChange={(e) => { setDraft(e.target.value); }} placeholder="Person, action, reason or record" />}</Field>
+        <Field label="Search">{(a) => <Input {...a} type="search" value={draft} onChange={(e) => { setDraft(e.target.value); }} placeholder="Person, action, reason or record" />}</Field>
         <Button type="submit" icon="search">Search</Button>
       </form>
       {q.status === 'loading' && <Skeleton lines={10} label="Loading audit log" />}

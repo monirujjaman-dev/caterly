@@ -8,6 +8,8 @@ import { formatCutoff, formatDate, formatMoney, MEAL_PERIOD_LABEL, parseMoney } 
 import { Badge, Button, EmptyState, ErrorState, Field, InlineAlert, PageHeader, Skeleton } from '../../ui/primitives';
 import { useToast } from '../../ui/toast';
 import { fire } from '../../lib/util';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 
 /*
  * Menu publication (CMD-022 … CMD-024): the catering team publishes items with price and
@@ -32,13 +34,13 @@ export function Menus() {
       <div className="filters">
         <Field label="Meal period">
           {(a) => (
-            <select {...a} className="input" value={slotId} onChange={(e) => { setQuery('slot', e.target.value); }}>
+            <NativeSelect {...a} value={slotId} onChange={(e) => { setQuery('slot', e.target.value); }}>
               {all.map((x) => <option key={x.slot.id} value={x.slot.id}>{x.account.name} · {x.location.name} · {MEAL_PERIOD_LABEL[x.slot.mealPeriod]}</option>)}
-            </select>
+            </NativeSelect>
           )}
         </Field>
         <Field label="Show two weeks from">
-          {(a) => <input {...a} type="date" className="input" value={from} onChange={(e) => { setQuery('from', e.target.value || undefined); }} />}
+          {(a) => <Input {...a} type="date" value={from} onChange={(e) => { setQuery('from', e.target.value || undefined); }} />}
         </Field>
       </div>
       {slots.status === 'loading' && <Skeleton lines={6} label="Loading" />}
@@ -122,8 +124,8 @@ function PublishForm({ slotId, days }: { slotId: string; days: Day[] }) {
                   return (
                     <tr key={i.id} data-off={!r.on || undefined}>
                       <th scope="row"><label className="check"><input type="checkbox" checked={r.on} onChange={(e) => { set({ on: e.target.checked }); }} /><span className="t-strong">{i.name}</span></label></th>
-                      <td className="t-num"><input aria-label={`Price of ${i.name}`} className="input input--qty num" inputMode="decimal" disabled={!r.on} value={r.price} onChange={(e) => { set({ price: e.target.value }); }} /></td>
-                      <td className="t-num"><input aria-label={`Capacity of ${i.name}`} className="input input--qty num" inputMode="numeric" disabled={!r.on} value={r.capacity} placeholder="No limit" onChange={(e) => { set({ capacity: e.target.value.replace(/\D/g, '') }); }} /></td>
+                      <td className="t-num"><Input aria-label={`Price of ${i.name}`} className="w-24 text-right num" inputMode="decimal" disabled={!r.on} value={r.price} onChange={(e) => { set({ price: e.target.value }); }} /></td>
+                      <td className="t-num"><Input aria-label={`Capacity of ${i.name}`} className="w-24 text-right num" inputMode="numeric" disabled={!r.on} value={r.capacity} placeholder="No limit" onChange={(e) => { set({ capacity: e.target.value.replace(/\D/g, '') }); }} /></td>
                     </tr>
                   );
                 })}

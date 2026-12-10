@@ -13,6 +13,9 @@ import { useToast } from '../../ui/toast';
 import { InvoiceStatusBadge, PaymentStatusBadge } from '../../ui/status';
 import { PAYMENT_MODEL_LABEL } from '../../ui/labels';
 import { fire } from '../../lib/util';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 /*
  * Billing (CMD-043 … CMD-050, §3.8). The invoice bills the company's share only; employee
@@ -101,9 +104,9 @@ function CreateInvoiceDialog({ onClose }: { onClose: () => void }) {
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>Create draft</Button></>}>
       <Field label="Service agreement">
         {(a) => (
-          <select {...a} className="input" value={agreementId} onChange={(e) => { setAgreementId(e.target.value); }}>
+          <NativeSelect {...a} value={agreementId} onChange={(e) => { setAgreementId(e.target.value); }}>
             {agreements.status === 'success' && agreements.data.map((x) => <option key={x.agreement.id} value={x.agreement.id}>{x.account.name} · {x.agreement.reference}</option>)}
-          </select>
+          </NativeSelect>
         )}
       </Field>
       {chosen && (
@@ -113,8 +116,8 @@ function CreateInvoiceDialog({ onClose }: { onClose: () => void }) {
         </p>
       )}
       <div className="inline-fields">
-        <Field label="From">{(a) => <input {...a} type="date" className="input" value={from} onChange={(e) => { setFrom(e.target.value); }} />}</Field>
-        <Field label="To" error={cmd.error?.field === 'to' ? cmd.error.message : undefined}>{(a) => <input {...a} type="date" className="input" value={to} onChange={(e) => { setTo(e.target.value); }} />}</Field>
+        <Field label="From">{(a) => <Input {...a} type="date" value={from} onChange={(e) => { setFrom(e.target.value); }} />}</Field>
+        <Field label="To" error={cmd.error?.field === 'to' ? cmd.error.message : undefined}>{(a) => <Input {...a} type="date" value={to} onChange={(e) => { setTo(e.target.value); }} />}</Field>
       </div>
       <p className="muted">A draft can be recreated until it is issued. Creating it again replaces the previous draft.</p>
       {cmd.error && cmd.error.field !== 'to' && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
@@ -275,13 +278,13 @@ function PaymentDialog({ id, balance, onClose }: { id: string; balance: number; 
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>Record {parsed ? formatMoney(parsed) : 'payment'}</Button></>}>
       <p className="muted">Balance due <Money value={balance} strong />. Part payments are allowed.</p>
       <Field label="Amount received (BDT)" error={cmd.error?.field === 'amount' ? cmd.error.message : parsed === null && amount ? 'Enter an amount like 15000 or 15,000.50.' : undefined}>
-        {(a) => <input {...a} className="input input--short num" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); }} />}
+        {(a) => <Input {...a} className="max-w-56 num" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); }} />}
       </Field>
       <Field label="Received on" error={cmd.error?.field === 'receivedOn' ? cmd.error.message : undefined}>
-        {(a) => <input {...a} type="date" className="input input--short" value={receivedOn} onChange={(e) => { setReceivedOn(e.target.value); }} />}
+        {(a) => <Input {...a} type="date" className="max-w-56" value={receivedOn} onChange={(e) => { setReceivedOn(e.target.value); }} />}
       </Field>
       <Field label="Bank or cheque reference" error={cmd.error?.field === 'reference' ? cmd.error.message : undefined}>
-        {(a) => <input {...a} className="input" value={reference} onChange={(e) => { setReference(e.target.value); }} />}
+        {(a) => <Input {...a} value={reference} onChange={(e) => { setReference(e.target.value); }} />}
       </Field>
       {cmd.error && !cmd.error.field && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
     </Dialog>
@@ -306,13 +309,13 @@ function DisputeDialog({ id, onClose }: { id: string; onClose: () => void }) {
     <Dialog open onClose={onClose} title="Record dispute"
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>Record dispute</Button></>}>
       <Field label="Disputed amount (BDT)" error={cmd.error?.field === 'amount' ? cmd.error.message : undefined}>
-        {(a) => <input {...a} className="input input--short num" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); }} />}
+        {(a) => <Input {...a} className="max-w-56 num" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); }} />}
       </Field>
       <Field label="Reason" error={cmd.error?.field === 'reason' ? cmd.error.message : undefined}>
-        {(a) => <textarea {...a} className="input" rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} placeholder="For example: 14 meals on 12 Oct were not delivered" />}
+        {(a) => <Textarea {...a} rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} placeholder="For example: 14 meals on 12 Oct were not delivered" />}
       </Field>
       <Field label="Owner" error={cmd.error?.field === 'owner' ? cmd.error.message : undefined}>
-        {(a) => <input {...a} className="input" value={owner} onChange={(e) => { setOwner(e.target.value); }} />}
+        {(a) => <Input {...a} value={owner} onChange={(e) => { setOwner(e.target.value); }} />}
       </Field>
     </Dialog>
   );
@@ -331,7 +334,7 @@ function DisputeItem({ d, canResolve }: { d: import('../../api/types').InvoiceDi
       </ul>
       {canResolve && d.status === 'Open' && (
         <div className="inline-fields">
-          <Field label="Resolution" error={cmd.error?.field === 'note' ? cmd.error.message : undefined}>{(a) => <input {...a} className="input" value={note} onChange={(e) => { setNote(e.target.value); }} />}</Field>
+          <Field label="Resolution" error={cmd.error?.field === 'note' ? cmd.error.message : undefined}>{(a) => <Input {...a} value={note} onChange={(e) => { setNote(e.target.value); }} />}</Field>
           <Button pending={cmd.pending} onClick={fire(async () => { await cmd.run((s) => s.resolveDispute(actor, { disputeId: d.id, note, idempotencyKey: key })); setKey(newIdempotencyKey()); })}>Resolve</Button>
         </div>
       )}
@@ -357,7 +360,7 @@ export function Contributions() {
         meta="Each employee's share of finalized meals under shared-allowance and employee-funded agreements."
         actions={
           <Field label="Month">
-            {(a) => <input {...a} type="month" className="input" value={month} onChange={(e) => { setQuery('month', e.target.value || undefined); }} />}
+            {(a) => <Input {...a} type="month" value={month} onChange={(e) => { setQuery('month', e.target.value || undefined); }} />}
           </Field>
         }
       />
@@ -427,10 +430,10 @@ function SettlementDialog({ month, employeeId, name, outstanding, onClose }: { m
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>Record settlement</Button></>}>
       <p className="muted">Outstanding for {formatMonth(month)}: <Money value={outstanding} strong /></p>
       <Field label="Amount (BDT)" error={cmd.error?.field === 'amount' ? cmd.error.message : undefined}>
-        {(a) => <input {...a} className="input input--short num" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); }} />}
+        {(a) => <Input {...a} className="max-w-56 num" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); }} />}
       </Field>
       <Field label="Reference" error={cmd.error?.field === 'reference' ? cmd.error.message : undefined}>
-        {(a) => <input {...a} className="input" value={reference} onChange={(e) => { setReference(e.target.value); }} />}
+        {(a) => <Input {...a} value={reference} onChange={(e) => { setReference(e.target.value); }} />}
       </Field>
     </Dialog>
   );

@@ -15,6 +15,9 @@ import { PAYMENT_MODEL_LABEL, POLICY_LABEL } from '../../ui/labels';
 import { AgreementStatusBadge, ServiceStatusBadge, VersionBadge } from './badges';
 import { TermsFields } from './terms';
 import { emptyTerms, termsPayload, type TermsDraft } from './termsModel';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 /*
  * Catering admin: one service agreement. Terms are effective-dated (CMD-009): a change is a new
@@ -143,11 +146,11 @@ function ChangeTermsDialog({ agreementId, current, today, onClose }: { agreement
         Every date before it keeps today's terms, including selections already made. Finalized meals and issued invoices never change.
       </InlineAlert>
       <Field label="In force from" error={err('effectiveFrom')} hint={`The earliest date is ${formatDate(addDays(today, 1))}.`}>
-        {(a) => <input {...a} type="date" className="input input--short" value={effectiveFrom} min={addDays(today, 1)} onChange={(e) => { setEffectiveFrom(e.target.value); }} />}
+        {(a) => <Input {...a} type="date" className="max-w-56" value={effectiveFrom} min={addDays(today, 1)} onChange={(e) => { setEffectiveFrom(e.target.value); }} />}
       </Field>
       <TermsFields value={terms} onChange={setTerms} error={err('allowance')} />
       <Field label="Reason" error={err('reason')} hint="Recorded in the audit log, for example the renewal or addendum reference.">
-        {(a) => <textarea {...a} className="input" rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} />}
+        {(a) => <Textarea {...a} rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} />}
       </Field>
       {cmd.error && !['effectiveFrom', 'allowance', 'reason'].includes(cmd.error.field ?? '') && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
     </Dialog>
@@ -192,9 +195,9 @@ function AddServiceDialog({ agreementId, locations, onClose }: { agreementId: st
     <Dialog open onClose={onClose} variant="sheet" title="Add service"
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>Create draft service</Button></>}>
       <p className="muted">The service starts as a draft with the No meal policy (§3.7). Activate it once everything is configured.</p>
-      <Field label="Service name" error={err('name')}>{(a) => <input {...a} className="input" value={name} onChange={(e) => { setName(e.target.value); }} placeholder="Head office lunch" />}</Field>
+      <Field label="Service name" error={err('name')}>{(a) => <Input {...a} value={name} onChange={(e) => { setName(e.target.value); }} placeholder="Head office lunch" />}</Field>
       <Field label="Location" error={err('locationId')}>
-        {(a) => <select {...a} className="input" value={locationId} onChange={(e) => { setLocationId(e.target.value); }}>{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>}
+        {(a) => <NativeSelect {...a} value={locationId} onChange={(e) => { setLocationId(e.target.value); }}>{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</NativeSelect>}
       </Field>
       <fieldset className="checks">
         <legend className="field__label">Service days</legend>
@@ -213,12 +216,12 @@ function AddServiceDialog({ agreementId, locations, onClose }: { agreementId: st
               <label className="check"><input type="checkbox" checked={v.on} onChange={(e) => { set({ on: e.target.checked }); }} /><span className="t-strong">{MEAL_PERIOD_LABEL[p.key]}</span></label>
               {v.on && (
                 <div className="inline-fields">
-                  <Field label="Cutoff">{(a) => <input {...a} type="time" className="input" value={v.cutoff} onChange={(e) => { set({ cutoff: e.target.value }); }} />}</Field>
+                  <Field label="Cutoff">{(a) => <Input {...a} type="time" value={v.cutoff} onChange={(e) => { set({ cutoff: e.target.value }); }} />}</Field>
                   <Field label="Cutoff day">
-                    {(a) => <select {...a} className="input" value={v.dayOffset} onChange={(e) => { set({ dayOffset: Number(e.target.value) }); }}><option value={0}>Same day</option><option value={-1}>Day before</option></select>}
+                    {(a) => <NativeSelect {...a} value={v.dayOffset} onChange={(e) => { set({ dayOffset: Number(e.target.value) }); }}><option value={0}>Same day</option><option value={-1}>Day before</option></NativeSelect>}
                   </Field>
-                  <Field label="Serving from">{(a) => <input {...a} type="time" className="input" value={v.from} onChange={(e) => { set({ from: e.target.value }); }} />}</Field>
-                  <Field label="Serving to">{(a) => <input {...a} type="time" className="input" value={v.to} onChange={(e) => { set({ to: e.target.value }); }} />}</Field>
+                  <Field label="Serving from">{(a) => <Input {...a} type="time" value={v.from} onChange={(e) => { set({ from: e.target.value }); }} />}</Field>
+                  <Field label="Serving to">{(a) => <Input {...a} type="time" value={v.to} onChange={(e) => { set({ to: e.target.value }); }} />}</Field>
                 </div>
               )}
             </div>
@@ -396,7 +399,7 @@ function ChangeRulesDialog({ serviceId, current, slots, items, today, onClose }:
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>Schedule new rules</Button></>}>
       <InlineAlert tone="info" title="Rules apply from a future date">Dates before it keep their cutoff and policy, so nobody's open meal changes under them.</InlineAlert>
       <Field label="In force from" error={err('effectiveFrom')}>
-        {(a) => <input {...a} type="date" className="input input--short" value={effectiveFrom} min={addDays(today, 1)} onChange={(e) => { setEffectiveFrom(e.target.value); }} />}
+        {(a) => <Input {...a} type="date" className="max-w-56" value={effectiveFrom} min={addDays(today, 1)} onChange={(e) => { setEffectiveFrom(e.target.value); }} />}
       </Field>
       <fieldset className="checks">
         <legend className="field__label">Service days</legend>
@@ -411,10 +414,10 @@ function ChangeRulesDialog({ serviceId, current, slots, items, today, onClose }:
           return (
             <div key={x.slot.id} className="inline-fields">
               <Field label={`${MEAL_PERIOD_LABEL[x.slot.mealPeriod]} cutoff`} error={err(`cutoff-${x.slot.id}`)}>
-                {(a) => <input {...a} type="time" className="input" value={c.time} onChange={(e) => { setCutoffs({ ...cutoffs, [x.slot.id]: { ...c, time: e.target.value } }); }} />}
+                {(a) => <Input {...a} type="time" value={c.time} onChange={(e) => { setCutoffs({ ...cutoffs, [x.slot.id]: { ...c, time: e.target.value } }); }} />}
               </Field>
               <Field label="Cutoff day">
-                {(a) => <select {...a} className="input" value={c.dayOffset} onChange={(e) => { setCutoffs({ ...cutoffs, [x.slot.id]: { ...c, dayOffset: Number(e.target.value) } }); }}><option value={0}>Same day</option><option value={-1}>Day before</option></select>}
+                {(a) => <NativeSelect {...a} value={c.dayOffset} onChange={(e) => { setCutoffs({ ...cutoffs, [x.slot.id]: { ...c, dayOffset: Number(e.target.value) } }); }}><option value={0}>Same day</option><option value={-1}>Day before</option></NativeSelect>}
               </Field>
             </div>
           );
@@ -428,10 +431,10 @@ function ChangeRulesDialog({ serviceId, current, slots, items, today, onClose }:
       </fieldset>
       {policy === 'DefaultMeal' && (
         <Field label="Default meal" error={err('defaultItemId')}>
-          {(a) => <select {...a} className="input" value={defaultItemId} onChange={(e) => { setDefaultItemId(e.target.value); }}><option value="">Choose a meal</option>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>}
+          {(a) => <NativeSelect {...a} value={defaultItemId} onChange={(e) => { setDefaultItemId(e.target.value); }}><option value="">Choose a meal</option>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</NativeSelect>}
         </Field>
       )}
-      <Field label="Reason" error={err('reason')}>{(a) => <textarea {...a} className="input" rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} />}</Field>
+      <Field label="Reason" error={err('reason')}>{(a) => <Textarea {...a} rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} />}</Field>
       {cmd.error && !['effectiveFrom', 'defaultItemId', 'reason'].includes(cmd.error.field ?? '') && !cmd.error.field?.startsWith('cutoff-') && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
     </Dialog>
   );
@@ -462,10 +465,10 @@ function DatedDialog({ mode, serviceId, today, onClose }: { mode: 'closed' | 'su
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="danger" pending={cmd.pending} onClick={fire(submit)}>{closed ? 'Close date' : 'Suspend service'}</Button></>}>
       <p>{closed ? 'Employees cannot select meals on a closed date (CMD-052).' : 'No meals are served during a suspension (CMD-053).'} Existing selections on {closed ? 'that date' : 'those dates'} are cancelled and each employee gets a notice with your reason.</p>
       <div className="inline-fields">
-        <Field label={closed ? 'Date' : 'From'} error={err(closed ? 'date' : 'from')}>{(a) => <input {...a} type="date" className="input" value={from} min={today} onChange={(e) => { setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value); }} />}</Field>
-        {!closed && <Field label="To" error={err('to')}>{(a) => <input {...a} type="date" className="input" value={to} min={from} onChange={(e) => { setTo(e.target.value); }} />}</Field>}
+        <Field label={closed ? 'Date' : 'From'} error={err(closed ? 'date' : 'from')}>{(a) => <Input {...a} type="date" value={from} min={today} onChange={(e) => { setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value); }} />}</Field>
+        {!closed && <Field label="To" error={err('to')}>{(a) => <Input {...a} type="date" value={to} min={from} onChange={(e) => { setTo(e.target.value); }} />}</Field>}
       </div>
-      <Field label="Reason" error={err('reason')} hint="Employees see this reason.">{(a) => <input {...a} className="input" value={reason} onChange={(e) => { setReason(e.target.value); }} placeholder={closed ? 'For example: Victory Day' : 'For example: office renovation'} />}</Field>
+      <Field label="Reason" error={err('reason')} hint="Employees see this reason.">{(a) => <Input {...a} value={reason} onChange={(e) => { setReason(e.target.value); }} placeholder={closed ? 'For example: Victory Day' : 'For example: office renovation'} />}</Field>
       {cmd.error && !['date', 'from', 'to', 'reason'].includes(cmd.error.field ?? '') && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
     </Dialog>
   );

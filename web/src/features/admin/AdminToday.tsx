@@ -15,6 +15,7 @@ import { POLICY_LABEL } from '../../ui/labels';
 import { DateStepper } from '../operator/ServiceDay';
 import { cutoffLabel, periodTitle } from '../operator/period';
 import { fire } from '../../lib/util';
+import { Textarea } from '@/components/ui/textarea';
 
 /*
  * Corporate admin (CMD-012, CMD-027, CMD-031, CMD-032): daily completion, employees with no
@@ -219,7 +220,7 @@ function OnBehalfDialog({ p, target, onClose }: { p: PeriodSummary; target: { em
       </fieldset>
       {override && (
         <Field label="Reason for the override" error={cmd.error?.field === 'reason' ? cmd.error.message : undefined}>
-          {(a) => <textarea {...a} className="input" rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} />}
+          {(a) => <Textarea {...a} rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} />}
         </Field>
       )}
       {cmd.error && cmd.error.field !== 'reason' && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}

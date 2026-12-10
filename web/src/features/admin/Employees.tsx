@@ -11,6 +11,9 @@ import { Button, Dialog, EmptyState, ErrorState, Field, InlineAlert, PageHeader,
 import { useToast } from '../../ui/toast';
 import { EmploymentBadge, OriginBadge } from '../../ui/status';
 import { fire, must } from '../../lib/util';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 const PAGE_SIZE = 15;
 
@@ -43,24 +46,24 @@ export function Employees() {
       />
       <form className="filters" role="search" onSubmit={(e) => { e.preventDefault(); setQuery('q', search || undefined); setQuery('page', undefined); }}>
         <Field label="Search">
-          {(a) => <input {...a} className="input" type="search" value={search} onChange={(e) => { setSearch(e.target.value); }} placeholder="Name, employee ID or phone" />}
+          {(a) => <Input {...a} type="search" value={search} onChange={(e) => { setSearch(e.target.value); }} placeholder="Name, employee ID or phone" />}
         </Field>
         <Field label="Location">
           {(a) => (
-            <select {...a} className="input" value={loc} onChange={(e) => { setQuery('loc', e.target.value || undefined); setQuery('page', undefined); }}>
+            <NativeSelect {...a} value={loc} onChange={(e) => { setQuery('loc', e.target.value || undefined); setQuery('page', undefined); }}>
               <option value="">All your locations</option>
               {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-            </select>
+            </NativeSelect>
           )}
         </Field>
         <Field label="Status">
           {(a) => (
-            <select {...a} className="input" value={status} onChange={(e) => { setQuery('status', e.target.value || undefined); setQuery('page', undefined); }}>
+            <NativeSelect {...a} value={status} onChange={(e) => { setQuery('status', e.target.value || undefined); setQuery('page', undefined); }}>
               <option value="">Any status</option>
               <option value="Active">Active</option>
               <option value="Suspended">Suspended</option>
               <option value="Inactive">Inactive</option>
-            </select>
+            </NativeSelect>
           )}
         </Field>
         <Button type="submit" icon="search">Search</Button>
@@ -153,27 +156,27 @@ function AddEmployeeDialog({ open, onClose, locations, departments }: { open: bo
     <Dialog open={open} onClose={onClose} variant="sheet" title="Add employee"
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>Add employee</Button></>}>
       <Field label="Employee ID" hint="Your company's own ID, for example NS-0190." error={err('code')}>
-        {(a) => <input {...a} className="input input--short" value={form.code} onChange={(e) => { setForm({ ...form, code: e.target.value }); }} autoComplete="off" />}
+        {(a) => <Input {...a} className="max-w-56" value={form.code} onChange={(e) => { setForm({ ...form, code: e.target.value }); }} autoComplete="off" />}
       </Field>
       <Field label="Full name" error={err('name')}>
-        {(a) => <input {...a} className="input" value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); }} autoComplete="off" />}
+        {(a) => <Input {...a} value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); }} autoComplete="off" />}
       </Field>
       <Field label="Mobile number" hint="Used to sign in. 11 digits, starting with 01." error={err('phone')}>
-        {(a) => <input {...a} className="input input--short num" inputMode="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: e.target.value }); }} autoComplete="off" />}
+        {(a) => <Input {...a} className="max-w-56 num" inputMode="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: e.target.value }); }} autoComplete="off" />}
       </Field>
       <Field label="Location" error={err('locationId')}>
         {(a) => (
-          <select {...a} className="input" value={locationId} onChange={(e) => { setForm({ ...form, locationId: e.target.value }); setMeals(null); }}>
+          <NativeSelect {...a} value={locationId} onChange={(e) => { setForm({ ...form, locationId: e.target.value }); setMeals(null); }}>
             {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </select>
+          </NativeSelect>
         )}
       </Field>
       <Field label="Department" optional>
         {(a) => (
-          <select {...a} className="input" value={form.departmentId} onChange={(e) => { setForm({ ...form, departmentId: e.target.value }); }}>
+          <NativeSelect {...a} value={form.departmentId} onChange={(e) => { setForm({ ...form, departmentId: e.target.value }); }}>
             <option value="">None</option>
             {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
+          </NativeSelect>
         )}
       </Field>
       <fieldset className="checks">
@@ -229,7 +232,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" icon="upload" pending={cmd.pending} onClick={fire(submit)} disabled={rows.length === 0}>Import {rows.length} employees</Button></>}>
       <p className="muted">Paste CSV with the columns code, name, phone, location and department. Nothing is imported if any row has a problem.</p>
       <Field label="Employee rows" hint={`${String(rows.length)} rows found.`}>
-        {(a) => <textarea {...a} className="input input--mono" rows={7} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} spellCheck={false} />}
+        {(a) => <Textarea {...a} className="font-mono text-sm" rows={7} value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} spellCheck={false} />}
       </Field>
       {result && result.errors.length > 0 && (
         <InlineAlert tone="danger" title={`Fix ${String(result.errors.length)} ${result.errors.length === 1 ? 'row' : 'rows'}, then import again`}>
@@ -317,8 +320,8 @@ function EligibilityEditor({ employee }: { employee: EmployeeRow }) {
         ))}
       </fieldset>
       <div className="inline-fields">
-        <Field label="From">{(a) => <input {...a} type="date" className="input" value={from} onChange={(e) => { setSaved(false); setFrom(e.target.value); }} />}</Field>
-        <Field label="Until" optional error={cmd.error?.field === 'to' ? cmd.error.message : undefined}>{(a) => <input {...a} type="date" className="input" value={to} onChange={(e) => { setSaved(false); setTo(e.target.value); }} />}</Field>
+        <Field label="From">{(a) => <Input {...a} type="date" value={from} onChange={(e) => { setSaved(false); setFrom(e.target.value); }} />}</Field>
+        <Field label="Until" optional error={cmd.error?.field === 'to' ? cmd.error.message : undefined}>{(a) => <Input {...a} type="date" value={to} onChange={(e) => { setSaved(false); setTo(e.target.value); }} />}</Field>
       </div>
       <div className="row-actions" aria-live="polite">
         <Button pending={cmd.pending} onClick={fire(save)}>Save eligibility</Button>
@@ -348,18 +351,18 @@ function StatusEditor({ employee, today }: { employee: EmployeeRow; today: strin
       <div className="inline-fields">
         <Field label="Status">
           {(a) => (
-            <select {...a} className="input" value={status} onChange={(e) => { setSaved(false); setStatus(e.target.value as EmploymentStatus); }}>
+            <NativeSelect {...a} value={status} onChange={(e) => { setSaved(false); setStatus(e.target.value as EmploymentStatus); }}>
               <option value="Active">Active</option><option value="Suspended">Suspended</option><option value="Inactive">Inactive</option>
-            </select>
+            </NativeSelect>
           )}
         </Field>
         <Field label="Effective from" error={cmd.error?.field === 'effectiveFrom' ? cmd.error.message : undefined}>
-          {(a) => <input {...a} type="date" className="input" value={from} min={today} onChange={(e) => { setFrom(e.target.value); }} />}
+          {(a) => <Input {...a} type="date" value={from} min={today} onChange={(e) => { setFrom(e.target.value); }} />}
         </Field>
       </div>
       {status !== 'Active' && (
         <Field label="Reason" error={cmd.error?.field === 'reason' ? cmd.error.message : undefined}>
-          {(a) => <input {...a} className="input" value={reason} onChange={(e) => { setReason(e.target.value); }} />}
+          {(a) => <Input {...a} value={reason} onChange={(e) => { setReason(e.target.value); }} />}
         </Field>
       )}
       <div className="row-actions" aria-live="polite">

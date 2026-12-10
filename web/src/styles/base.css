@@ -1,9 +1,8 @@
-@import './tokens.css';
-
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  border-color: var(--color-border);
 }
 
 html {
@@ -51,15 +50,4 @@ a {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.app-shell {
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-4);
-}
-
-.app-shell__logo {
-  display: block;
-  margin-bottom: var(--space-4);
 }

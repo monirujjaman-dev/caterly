@@ -17,6 +17,9 @@ import { QuantityLadder } from '../../ui/QuantityLadder';
 import { ladderNotes, nextLadderStep } from '../../ui/ladder';
 import { cutoffLabel, periodTitle } from './period';
 import { fire } from '../../lib/util';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
 
 export function DateStepper({ date, today, onChange }: { date: string; today: string; onChange: (d: string) => void }) {
   return (
@@ -130,7 +133,7 @@ function PeriodDetail({ summary: p, now }: { summary: PeriodSummary; now: number
 
   return (
     <article className="period-detail">
-      <Button variant="tertiary" size="sm" icon="chevronLeft" className="detail__back" onClick={() => { setQuery('slot', undefined); }}>
+      <Button variant="tertiary" size="sm" icon="chevronLeft" className="detail__back self-start lg:hidden" onClick={() => { setQuery('slot', undefined); }}>
         All meal periods
       </Button>
       <header className="period-detail__header">
@@ -317,7 +320,7 @@ function UnavailableDialog({ p, item, onClose }: { p: PeriodSummary; item: Perio
       </p>
       {cmd.error && cmd.error.field !== 'reason' && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
       <Field label="Reason" hint="Shown to affected employees." error={cmd.error?.field === 'reason' ? cmd.error.message : undefined}>
-        {(a) => <input {...a} className="input" value={reason} onChange={(e) => { setReason(e.target.value); }} placeholder="For example: fish delivery did not arrive" />}
+        {(a) => <Input {...a} value={reason} onChange={(e) => { setReason(e.target.value); }} placeholder="For example: fish delivery did not arrive" />}
       </Field>
     </Dialog>
   );
@@ -474,9 +477,9 @@ function AdjustDialog({ open, onClose, p }: { open: boolean; onClose: () => void
       <p className="muted">Adjustments sit on top of snapshot v{p.snapshot?.version}. They change the quantity the kitchen prepares and the billing basis.</p>
       <Field label="Item">
         {(a) => (
-          <select {...a} className="input" value={itemId} onChange={(e) => { setItemId(e.target.value); }}>
+          <NativeSelect {...a} value={itemId} onChange={(e) => { setItemId(e.target.value); }}>
             {p.items.map((i) => <option key={i.item.id} value={i.item.id}>{i.item.name} (finalized {i.finalized ?? 0})</option>)}
-          </select>
+          </NativeSelect>
         )}
       </Field>
       <fieldset className="segmented">
@@ -485,10 +488,10 @@ function AdjustDialog({ open, onClose, p }: { open: boolean; onClose: () => void
         <label><input type="radio" name="dir" checked={direction === 'remove'} onChange={() => { setDirection('remove'); }} /> Remove meals</label>
       </fieldset>
       <Field label="Quantity" error={cmd.error?.field === 'delta' ? cmd.error.message : undefined} hint={item && Number.isInteger(n) && n > 0 ? `${item.item.name} goes from ${String(item.finalized ?? 0)} to ${String((item.finalized ?? 0) + signed)}.` : undefined}>
-        {(a) => <input {...a} className="input input--short num" inputMode="numeric" value={delta} onChange={(e) => { setDelta(e.target.value.replace(/\D/g, '')); }} />}
+        {(a) => <Input {...a} className="max-w-56 num" inputMode="numeric" value={delta} onChange={(e) => { setDelta(e.target.value.replace(/\D/g, '')); }} />}
       </Field>
       <Field label="Reason" error={cmd.error?.field === 'reason' ? cmd.error.message : undefined} hint="Recorded in the audit log with your name.">
-        {(a) => <textarea {...a} className="input" rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} />}
+        {(a) => <Textarea {...a} rows={2} value={reason} onChange={(e) => { setReason(e.target.value); }} />}
       </Field>
       {cmd.error && !['delta', 'reason'].includes(cmd.error.field ?? '') && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
     </Dialog>

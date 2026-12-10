@@ -13,6 +13,7 @@ import { PAYMENT_MODEL_LABEL } from '../../ui/labels';
 import { AgreementStatusBadge, ServiceStatusBadge } from './badges';
 import { TermsFields } from './terms';
 import { emptyTerms, termsPayload, type TermsDraft } from './termsModel';
+import { Input } from '@/components/ui/input';
 
 /* Catering admin: corporate accounts (CMD-005) with locations, departments and contacts (CMD-008). */
 
@@ -89,7 +90,7 @@ function AddAccountDialog({ onClose }: { onClose: () => void }) {
     <Dialog open onClose={onClose} title="Add corporate account"
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>Add account</Button></>}>
       <Field label="Company name" error={cmd.error?.field === 'name' ? cmd.error.message : undefined} hint="Next, add its locations, a contact person and the service agreement.">
-        {(a) => <input {...a} className="input" value={name} onChange={(e) => { setName(e.target.value); }} autoComplete="organization" />}
+        {(a) => <Input {...a} value={name} onChange={(e) => { setName(e.target.value); }} autoComplete="organization" />}
       </Field>
       {cmd.error && cmd.error.field !== 'name' && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
     </Dialog>
@@ -215,7 +216,7 @@ function SimpleDialog({ title, submitLabel, fields, run, onClose }: { title: str
     <Dialog open onClose={onClose} title={title} footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>{submitLabel}</Button></>}>
       {fields.map((f) => (
         <Field key={f.key} label={f.label} hint={f.hint} error={cmd.error?.field === f.key ? cmd.error.message : undefined}>
-          {(a) => <input {...a} className="input" value={values[f.key] ?? ''} onChange={(e) => { setValues({ ...values, [f.key]: e.target.value }); }} />}
+          {(a) => <Input {...a} value={values[f.key] ?? ''} onChange={(e) => { setValues({ ...values, [f.key]: e.target.value }); }} />}
         </Field>
       ))}
       {cmd.error && !fields.some((f) => f.key === cmd.error?.field) && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
@@ -242,10 +243,10 @@ function NewAgreementDialog({ accountId, onClose }: { accountId: string; onClose
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" pending={cmd.pending} onClick={fire(submit)}>Create agreement</Button></>}>
       <p className="muted">A new agreement starts as a draft. It becomes active when its first service is activated (CMD-008).</p>
       <div className="inline-fields">
-        <Field label="Reference" error={err('reference')}>{(a) => <input {...a} className="input" value={reference} onChange={(e) => { setReference(e.target.value); }} placeholder="SA-2026-021" />}</Field>
-        <Field label="Starts on" error={err('effectiveFrom')}>{(a) => <input {...a} type="date" className="input" value={effectiveFrom} onChange={(e) => { setEffectiveFrom(e.target.value); }} />}</Field>
+        <Field label="Reference" error={err('reference')}>{(a) => <Input {...a} value={reference} onChange={(e) => { setReference(e.target.value); }} placeholder="SA-2026-021" />}</Field>
+        <Field label="Starts on" error={err('effectiveFrom')}>{(a) => <Input {...a} type="date" value={effectiveFrom} onChange={(e) => { setEffectiveFrom(e.target.value); }} />}</Field>
       </div>
-      <Field label="Name" error={err('name')}>{(a) => <input {...a} className="input" value={name} onChange={(e) => { setName(e.target.value); }} placeholder="Office lunch" />}</Field>
+      <Field label="Name" error={err('name')}>{(a) => <Input {...a} value={name} onChange={(e) => { setName(e.target.value); }} placeholder="Office lunch" />}</Field>
       <TermsFields value={terms} onChange={setTerms} error={err('allowance')} />
       {cmd.error && !['reference', 'effectiveFrom', 'name', 'allowance'].includes(cmd.error.field ?? '') && <InlineAlert tone="danger">{cmd.error.message}</InlineAlert>}
     </Dialog>

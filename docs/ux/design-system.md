@@ -1,8 +1,28 @@
 # Caterly design system
 
-Status: **v0.1** — foundation for the MVP. Owned by the `ui-ux-designer` agent; implemented in
+Status: **v0.2** — foundation for the MVP. Owned by the `ui-ux-designer` agent; implemented in
 `web/src/styles/tokens.css` (tokens) and `web/src/styles/base.css` (base styles). Change both in
 the same PR.
+
+## Implementation (ADR-0005)
+
+The web app builds these components on **shadcn/ui** (Radix primitives, Tailwind CSS v4, Lucide icons):
+
+- `tokens.css` stays the source of truth. It also defines the shadcn contract (`--primary`,
+  `--accent`, `--ring`, `--border`, `--input`, …) as aliases of the semantic tokens. shadcn's
+  `accent` is the hover and selected surface (Pass Green Wash). Saffron is the Tailwind colour
+  `saffron` (`bg-saffron`, `bg-saffron-wash`, `text-saffron-text`).
+- `globals.css` maps the tokens into Tailwind utilities: `bg-primary`, `text-muted-foreground`,
+  and the status pairs `text-success` on `bg-success-tint` (also warning, danger, info, neutral).
+- Screens import product primitives from `web/src/ui/`: `Button` (primary, secondary, tertiary,
+  danger, quiet), `Badge`, `Field`, `Dialog` (`dialog` and `sheet` variants), `InlineAlert`,
+  `EmptyState`, `ErrorState`, `Skeleton`, `Icon`. The shadcn sources in `web/src/components/ui/`
+  are tuned to this spec: 44 px targets, 16 px control text, the 3 px Focus Blue ring.
+- Form controls are `Input`, `Textarea` and `NativeSelect` (a real `<select>`). Radios and
+  checkboxes stay native.
+- Domain layouts (quantity ladder, meal calendar, master/detail, tables) stay in `app.css`.
+- Dialogs return focus to the button that opened them. On phones the main navigation is a left
+  sheet and a dialog sheet rises from the bottom; from 768 px it opens on the right.
 
 ## Principles
 
@@ -144,7 +164,7 @@ Refund pending) use the danger or warning pairs.
 
 Use one outline icon set at 20 px (24 px touch areas). Decorative icons get `aria-hidden="true"`;
 meaningful icons next to text are decorative because the text carries the meaning.
-The icon library is not chosen yet; choosing it is a frontend dependency decision (ADR).
+The icon set is Lucide (ISC), used through `web/src/ui/Icon.tsx` (ADR-0005).
 
 ## Content style
 
